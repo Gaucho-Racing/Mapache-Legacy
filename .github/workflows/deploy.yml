@@ -19,7 +19,7 @@ env:
   INFRA_REPO: Gaucho-Racing/infrastructure
   # Path within the infrastructure repo, which is checked out into ./infra —
   # prefix with infra/ for filesystem access, use bare for `git -C infra`.
-  KUSTOMIZATION: kubernetes/gr-foundry/manifests/mapache/kustomization.yaml
+  KUSTOMIZATION: kubernetes/gr-foundry/manifests/mapache-legacy/kustomization.yaml
   SERVICES: "auth vehicle gr26 p987 live query dashboard"
 
 jobs:
