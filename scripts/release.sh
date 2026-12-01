@@ -321,7 +321,7 @@ case "$TARGET" in
         echo ""
         echo "  Docker images that will be tagged:"
         for svc in "${ALL_SERVICES[@]}"; do
-            echo "    ghcr.io/gaucho-racing/mapache/${svc}:${SEMVER}"
+            echo "    ghcr.io/gaucho-racing/mapache-legacy/${svc}:${SEMVER}"
         done
         echo ""
         read -rp "Proceed? (y/N) " CONFIRM
