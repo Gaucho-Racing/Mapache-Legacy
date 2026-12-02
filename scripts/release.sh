@@ -302,7 +302,7 @@ case "$TARGET" in
 
         echo ""
         echo "=== Release Summary ==="
-        echo "  Target:  mapache (services)"
+        echo "  Target:  mapache-legacy (services)"
         echo "  Version: ${VERSION}"
         echo "  Tag:     ${TAG}"
         echo "  Commit:  $(git rev-parse --short HEAD)"
@@ -354,7 +354,7 @@ case "$TARGET" in
             FILES+=("${svc}/package.json")
         done
         git add "${FILES[@]}"
-        git commit -m "release: mapache ${VERSION}"
+        git commit -m "release: mapache-legacy ${VERSION}"
         git push origin main
 
         gh release create "$TAG" \

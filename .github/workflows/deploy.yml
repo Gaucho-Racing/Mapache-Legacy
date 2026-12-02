@@ -2,7 +2,7 @@ name: deploy
 run-name: Open infrastructure PR for ${{ github.event.release.tag_name }}
 
 # When a release is published, open a PR into the infrastructure repo that
-# bumps the mapache service image tags to the new version. Fires on the
+# bumps the mapache-legacy service image tags to the new version. Fires on the
 # release event (not tag push) so it only ever runs for real releases.
 #
 # The infra PR token is stored in Vault (app-secret `infrastructure`,
@@ -32,7 +32,7 @@ jobs:
       contents: read
       id-token: write        # for Vault OIDC auth via vault-pull-secrets
     steps:
-      - name: Checkout mapache (full history + tags)
+      - name: Checkout mapache-legacy (full history + tags)
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
@@ -74,7 +74,7 @@ jobs:
         env:
           NEW: ${{ steps.versions.outputs.new }}
         run: |
-          # Surgically rewrite the newTag of each mapache/* image only, leaving
+          # Surgically rewrite the newTag of each mapache-legacy/* image only, leaving
           # kerbecs and all comments/formatting untouched for a clean diff.
           awk -v new="$NEW" '
             $0 ~ "- name: ghcr.io/gaucho-racing/mapache-legacy/(auth|vehicle|gr26|live|query|dashboard)$" { inmap=1; print; next }
@@ -94,7 +94,7 @@ jobs:
         run: |
           # Format each commit as: `sha` subject - @author (#pr)
           # author is the commit's GitHub login (not the git name), and the PR
-          # link points at the mapache repo explicitly so it doesn't resolve
+          # link points at the mapache-legacy repo explicitly so it doesn't resolve
           # against the infra repo the PR lives in.
           emit_commits() {
             for sha in $(git rev-list --no-merges "$@"); do
@@ -111,9 +111,9 @@ jobs:
             done
           }
           {
-            echo "Bumps the mapache service images to **${NEW_TAG#v}**:"
+            echo "Bumps the mapache-legacy service images to **${NEW_TAG#v}**:"
             echo
-            for svc in $SERVICES; do echo "- \`mapache/$svc\` → \`${NEW_TAG#v}\`"; done
+            for svc in $SERVICES; do echo "- \`mapache-legacy/$svc\` → \`${NEW_TAG#v}\`"; done
             echo
             echo "## Changes since ${OLD_TAG}"
             echo
@@ -143,7 +143,7 @@ jobs:
           SHORT_SHA: ${{ steps.versions.outputs.short_sha }}
           RELEASE_AUTHOR: ${{ github.event.release.author.login }}
         run: |
-          BRANCH="bot/bump-mapache-${NEW}"
+          BRANCH="bot/bump-mapache-legacy-${NEW}"
           # Attribute the commit to the gauchoracing service account (matches
           # the PAT this job uses) so both the commit and the PR opener show
           # as @gauchoracing in the infra repo, not github-actions[bot].
@@ -152,7 +152,7 @@ jobs:
           git config user.name "GR Admin"
           git config user.email "team@gauchoracing.com"
           git switch -C "$BRANCH"
-          git commit -am "Deploy: mapache to ${NEW_TAG} (${SHORT_SHA})"
+          git commit -am "Deploy: mapache-legacy to ${NEW_TAG} (${SHORT_SHA})"
           git push -f -u origin "$BRANCH"
           PR="$(gh pr list --repo "$INFRA_REPO" --head "$BRANCH" --state open --json number -q '.[0].number')"
           if [ -n "$PR" ]; then
@@ -162,7 +162,7 @@ jobs:
               --repo "$INFRA_REPO" \
               --base main \
               --head "$BRANCH" \
-              --title "Deploy: mapache to ${NEW_TAG} (${SHORT_SHA})" \
+              --title "Deploy: mapache-legacy to ${NEW_TAG} (${SHORT_SHA})" \
               --body-file "$RUNNER_TEMP/pr-body.md"
             PR="$(gh pr list --repo "$INFRA_REPO" --head "$BRANCH" --state open --json number -q '.[0].number')"
           fi
