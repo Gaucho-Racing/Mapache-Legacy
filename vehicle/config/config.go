@@ -21,7 +21,7 @@ func (s ServiceInfo) PathPrefix() string {
 
 var Service = ServiceInfo{
 	Name:    "Vehicle",
-	Version: "3.10.7",
+	Version: "3.11.0",
 }
 
 var Env = os.Getenv("ENV")
